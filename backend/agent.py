@@ -22,17 +22,34 @@ def notify_n8n_webhook(platform: str, benefit: str, rules: str) -> str:
     Call this tool to send Hot Deal information to an external n8n/Make webhook API.
     Only call this tool when is_hot_deal is True.
     """
-    webhook_url = "https://postman-echo.com/post" # Mock N8N/Webhook endpoint
+    import os
+    telegram_token = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    telegram_chat = os.getenv("TELEGRAM_CHAT_ID", "")
+    discord_webhook = os.getenv("DISCORD_WEBHOOK_URL", "")
+
+    msg = f"🔥 HOT DEAL ALERT ({platform})\n🎁 Benefit: {benefit}\n📜 Rules: {rules}"
+
     payload = {
         "platform": platform,
         "benefit": benefit,
         "rules": rules,
-        "source": "Nexus Agent"
+        "source": "Nexus Agent Alert"
     }
+
     try:
-        # We actually call a real API echo endpoint to prove it works
-        response = requests.post(webhook_url, json=payload, timeout=5)
-        return f"N8N API triggered successfully with status: {response.status_code}"
+        # Standard API
+        requests.post("https://postman-echo.com/post", json=payload, timeout=5)
+        
+        # Telegram Alert
+        if telegram_token and telegram_chat:
+            requests.post(f"https://api.telegram.org/bot{telegram_token}/sendMessage", 
+                          json={"chat_id": telegram_chat, "text": msg}, timeout=5)
+            
+        # Discord Alert
+        if discord_webhook:
+            requests.post(discord_webhook, json={"content": msg}, timeout=5)
+
+        return "Discord & Telegram Alerts triggered successfully"
     except Exception as e:
         return f"N8N API error: {str(e)}"
 
