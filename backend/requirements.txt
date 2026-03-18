@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+langchain
+langchain-google-genai
+selenium
+undetected-chromedriver
+pydantic
+python-dotenv

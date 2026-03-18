@@ -1,0 +1,6 @@
+langchain
+langchain-google-genai
+selenium
+undetected-chromedriver
+requests
+python-telegram-bot
